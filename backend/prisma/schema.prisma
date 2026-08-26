@@ -1,0 +1,145 @@
+// Schema do banco de dados - Sistema de Controle de Produtos, Estoque e Validade
+// Banco: PostgreSQL / ORM: Prisma
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  ADMINISTRADOR
+  USUARIO
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+  AJUSTE
+  TRANSFERENCIA
+}
+
+enum StatusLote {
+  DISPONIVEL
+  VENCIDO
+  ESGOTADO
+  BLOQUEADO
+}
+
+model Usuario {
+  id            Int             @id @default(autoincrement())
+  nome          String
+  email         String          @unique
+  senhaHash     String          @map("senha_hash")
+  perfil        Perfil          @default(USUARIO)
+  ativo         Boolean         @default(true)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  movimentacoes Movimentacao[]
+
+  @@map("usuarios")
+}
+
+model Categoria {
+  id        Int       @id @default(autoincrement())
+  nome      String    @unique
+  ativo     Boolean   @default(true)
+  produtos  Produto[]
+
+  @@map("categorias")
+}
+
+model Unidade {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  sigla     String    @unique
+  ativo     Boolean   @default(true)
+  produtos  Produto[]
+
+  @@map("unidades")
+}
+
+model Local {
+  id          Int      @id @default(autoincrement())
+  nome        String   @unique
+  descricao   String?
+  ativo       Boolean  @default(true)
+  lotes       Lote[]
+
+  @@map("locais")
+}
+
+model Produto {
+  id             Int            @id @default(autoincrement())
+  codigo         String         @unique
+  nome           String
+  descricao      String?
+  categoriaId    Int            @map("categoria_id")
+  categoria      Categoria      @relation(fields: [categoriaId], references: [id])
+  unidadeId      Int            @map("unidade_id")
+  unidade        Unidade        @relation(fields: [unidadeId], references: [id])
+  estoqueMinimo  Int            @default(0) @map("estoque_minimo")
+  estoqueMaximo  Int?           @map("estoque_maximo")
+  ativo          Boolean        @default(true)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  lotes          Lote[]
+  movimentacoes  Movimentacao[]
+
+  @@map("produtos")
+  @@index([nome])
+  @@index([categoriaId])
+}
+
+// Cada registro representa um "lote/validade": pode ser 1 unidade (controle individual)
+// ou N unidades com a mesma validade (controle por lote).
+model Lote {
+  id            Int              @id @default(autoincrement())
+  produtoId     Int              @map("produto_id")
+  produto       Produto          @relation(fields: [produtoId], references: [id])
+  numeroLote    String?          @map("numero_lote")
+  quantidade    Int
+  dataEntrada   DateTime         @map("data_entrada")
+  dataValidade  DateTime         @map("data_validade")
+  localId       Int?             @map("local_id")
+  local         Local?           @relation(fields: [localId], references: [id])
+  observacao    String?
+  status        StatusLote       @default(DISPONIVEL)
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  movimentacoes Movimentacao[]
+
+  @@map("lotes")
+  @@index([produtoId])
+  @@index([dataValidade])
+}
+
+model Movimentacao {
+  id          Int              @id @default(autoincrement())
+  produtoId   Int              @map("produto_id")
+  produto     Produto          @relation(fields: [produtoId], references: [id])
+  loteId      Int?             @map("lote_id")
+  lote        Lote?            @relation(fields: [loteId], references: [id])
+  tipo        TipoMovimentacao
+  quantidade  Int
+  data        DateTime         @default(now())
+  usuarioId   Int?             @map("usuario_id")
+  usuario     Usuario?         @relation(fields: [usuarioId], references: [id])
+  motivo      String?
+  observacao  String?
+
+  @@map("movimentacoes")
+  @@index([produtoId])
+  @@index([data])
+}
+
+// Configuracoes gerais do sistema, armazenadas como pares chave/valor
+model Configuracao {
+  chave String @id
+  valor String
+
+  @@map("configuracoes")
+}

@@ -1,0 +1,61 @@
+# Docker Compose para deploy em VPS.
+# Sobe: banco PostgreSQL, backend (API) e frontend (servido via Nginx).
+#
+# Uso:
+#   1. Copie backend/.env.example para backend/.env e ajuste os valores
+#      (principalmente JWT_SECRET e as credenciais do banco).
+#   2. Rode: docker compose up -d --build
+#   3. Rode as migracoes:  docker compose exec backend npx prisma migrate deploy
+#   4. Rode o seed inicial: docker compose exec backend npm run seed
+#
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: estoque_user
+      POSTGRES_PASSWORD: estoque_senha
+      POSTGRES_DB: estoque_validade
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estoque_user -d estoque_validade"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://estoque_user:estoque_senha@db:5432/estoque_validade?schema=public
+      BACKUP_DIR: /app/backups
+    volumes:
+      - backend_backups:/app/backups
+    ports:
+      - "3333:3333"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  db_data:
+  backend_backups:
