@@ -6,3 +6,22 @@ body {
   @apply bg-slate-50 text-slate-800 transition-colors duration-200;
   @apply dark:bg-slate-950 dark:text-slate-100;
 }
+
+/* Evita que o iOS Safari de' zoom automatico ao tocar em um campo de formulario
+   (isso acontece quando a fonte do campo e' menor que 16px). Em telas maiores,
+   volta ao tamanho normal (text-sm) usado no resto do design. */
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  @media (min-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 0.875rem;
+    }
+  }
+}

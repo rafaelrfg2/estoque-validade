@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
   KeyRound,
+  HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -27,6 +28,7 @@ const ITENS = [
   { to: '/relatorios', label: 'Relatorios', icon: FileBarChart },
   { to: '/cadastros', label: 'Cadastros', icon: ClipboardList },
   { to: '/configuracoes', label: 'Configuracoes', icon: Settings },
+  { to: '/ajuda', label: 'Ajuda', icon: HelpCircle },
 ];
 
 export function Sidebar({ aberta, onFechar }: { aberta: boolean; onFechar: () => void }) {

@@ -152,7 +152,8 @@ export function Produtos() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+      {/* Tabela: visivel a partir de telas medias (tablets/desktop) */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
             <tr>
@@ -196,6 +197,38 @@ export function Produtos() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Cartoes: visivel apenas em telas pequenas (celular) - mais facil de ler que rolar uma tabela */}
+      <div className="md:hidden space-y-2">
+        {produtos.map((p) => (
+          <Link
+            key={p.id}
+            to={`/produtos/${p.id}`}
+            className="block rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm active:bg-slate-50 dark:active:bg-slate-700/60"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-medium text-slate-800 dark:text-slate-100">{p.nome}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">Codigo {p.codigo} · {p.categoria?.nome}</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${p.ativo ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>
+                {p.ativo ? 'Ativo' : 'Inativo'}
+              </span>
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm">
+              <span className="text-slate-500 dark:text-slate-400">{p.unidade?.sigla}</span>
+              <span className={`font-medium ${((p.estoqueAtual ?? 0) < p.estoqueMinimo) ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
+                {p.estoqueAtual ?? 0} em estoque {((p.estoqueAtual ?? 0) < p.estoqueMinimo) && '(abaixo do minimo)'}
+              </span>
+            </div>
+          </Link>
+        ))}
+        {produtos.length === 0 && (
+          <p className="rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-6 text-center text-slate-400 dark:text-slate-500">
+            Nenhum produto encontrado.
+          </p>
+        )}
       </div>
 
       <Modal aberto={modalAberto} titulo="Novo produto" onClose={() => setModalAberto(false)}>

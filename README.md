@@ -259,6 +259,8 @@ crontab do servidor, por exemplo todo dia às 2h da manhã:
 - **Tela de Cadastros**: itens ativos sempre aparecem primeiro na lista; itens desativados vão para o fim, com um botão "Reativar" visível.
 - **Backup real pelo sistema**: administradores podem gerar, listar, baixar e apagar backups do banco de dados (`pg_dump`) diretamente pela tela de Configurações, sem precisar do terminal.
 - **Tema claro/escuro**: alternância pelo ícone de sol/lua na Sidebar, com preferência salva no navegador e tema escuro em tons de cinza elegantes.
+- **Central de Ajuda com FAQ completo**: uma tela dedicada explicando o funcionamento de cada módulo do sistema (produtos, validades, FEFO, movimentações, cadastros, backup, tema, senha, etc.), com busca e perguntas expansíveis.
+- **Interface otimizada para celular**: tabelas mais importantes (Produtos, Validades, Movimentações, Lotes do produto) viram cartões empilhados em telas pequenas em vez de tabelas com rolagem lateral; campos de formulário não disparam mais o zoom automático do iPhone; botões de ação se reorganizam para não ficar apertados.
 - Interface responsiva (desktop, tablet e celular) com sidebar lateral e cores de status (🔴🟠🟡🟢).
 
 ## 9. Limitações conhecidas / próximos passos sugeridos

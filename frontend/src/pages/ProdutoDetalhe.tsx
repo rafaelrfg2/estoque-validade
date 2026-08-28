@@ -139,11 +139,11 @@ export function ProdutoDetalhe() {
             <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-100">{produto.nome}</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">Codigo: {produto.codigo}</p>
           </div>
-          <div className="flex gap-2">
-            <button onClick={() => setModoEntrada('lote')} className="flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button onClick={() => setModoEntrada('lote')} className="flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700">
               <Plus size={16} /> Adicionar estoque
             </button>
-            <button onClick={() => setModoSaida(true)} className="flex items-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700">
+            <button onClick={() => setModoSaida(true)} className="flex items-center justify-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700">
               <Minus size={16} /> Registrar saida
             </button>
           </div>
@@ -173,7 +173,9 @@ export function ProdutoDetalhe() {
 
       <div className="rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
         <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">Lotes e Validades</h2>
-        <div className="overflow-x-auto">
+
+        {/* Tabela: visivel a partir de telas medias */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
               <tr>
@@ -209,6 +211,28 @@ export function ProdutoDetalhe() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Cartoes: visivel apenas em telas pequenas (celular) */}
+        <div className="md:hidden space-y-2">
+          {produto.lotes.map((l) => (
+            <div key={l.id} className="rounded-lg border dark:border-slate-700 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-slate-800 dark:text-slate-100">Lote {l.numeroLote || `#${l.id}`}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">{l.local?.nome ?? 'sem local'}</p>
+                </div>
+                <StatusBadge status={l.statusValidade} label={l.label} emoji={l.emoji} />
+              </div>
+              <div className="mt-2 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+                <span>Validade: {new Date(l.dataValidade).toLocaleDateString('pt-BR')}</span>
+                <span className="font-medium text-slate-800 dark:text-slate-100">{l.quantidade} un.</span>
+              </div>
+            </div>
+          ))}
+          {produto.lotes.length === 0 && (
+            <p className="py-6 text-center text-slate-400 dark:text-slate-500">Nenhum lote cadastrado ainda.</p>
+          )}
         </div>
       </div>
 

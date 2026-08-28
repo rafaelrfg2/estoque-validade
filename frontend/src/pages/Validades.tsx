@@ -107,7 +107,8 @@ export function Validades() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+      {/* Tabela: visivel a partir de telas medias (tablets/desktop) */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
             <tr>
@@ -151,6 +152,42 @@ export function Validades() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Cartoes: visivel apenas em telas pequenas (celular) */}
+      <div className="md:hidden space-y-2">
+        {lotes.map((l) => (
+          <Link
+            key={l.id}
+            to={`/produtos/${l.produtoId}`}
+            className="block rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm active:bg-slate-50 dark:active:bg-slate-700/60"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-medium text-slate-800 dark:text-slate-100">{l.produto?.nome}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">
+                  Lote {l.numeroLote || `#${l.id}`} · {l.quantidade} un. · {l.local?.nome ?? 'sem local'}
+                </p>
+              </div>
+              <StatusBadge status={l.statusValidade} label={l.label} emoji={l.emoji} />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+              <span>Validade: {new Date(l.dataValidade).toLocaleDateString('pt-BR')}</span>
+              <span>
+                {l.diasRestantes < 0
+                  ? `vencido ha ${Math.abs(l.diasRestantes)}d`
+                  : l.diasRestantes === 0
+                    ? 'vence hoje'
+                    : `${l.diasRestantes}d restantes`}
+              </span>
+            </div>
+          </Link>
+        ))}
+        {lotes.length === 0 && (
+          <p className="rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-6 text-center text-slate-400 dark:text-slate-500">
+            Nenhum registro encontrado para os filtros selecionados.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { Movimentacoes } from './pages/Movimentacoes';
 import { Relatorios } from './pages/Relatorios';
 import { Cadastros } from './pages/Cadastros';
 import { Configuracoes } from './pages/Configuracoes';
+import { Ajuda } from './pages/Ajuda';
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/relatorios" element={<Relatorios />} />
           <Route path="/cadastros" element={<Cadastros />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
+          <Route path="/ajuda" element={<Ajuda />} />
         </Route>
       </Route>
     </Routes>

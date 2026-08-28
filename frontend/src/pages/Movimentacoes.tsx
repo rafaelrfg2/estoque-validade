@@ -96,7 +96,8 @@ export function Movimentacoes() {
         <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm bg-white dark:bg-slate-900 dark:text-slate-100" />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+      {/* Tabela: visivel a partir de telas medias (tablets/desktop) */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
             <tr>
@@ -130,6 +131,31 @@ export function Movimentacoes() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Cartoes: visivel apenas em telas pequenas (celular) */}
+      <div className="md:hidden space-y-2">
+        {movs.map((m) => (
+          <div key={m.id} className="rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-medium text-slate-800 dark:text-slate-100">{m.produto?.nome}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">{new Date(m.data).toLocaleString('pt-BR')}</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${CORES_TIPO[m.tipo]}`}>{m.tipo}</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+              <span>{m.usuario?.nome ?? 'sem usuario'}</span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">{m.quantidade} un.</span>
+            </div>
+            {m.motivo && <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{m.motivo}</p>}
+          </div>
+        ))}
+        {movs.length === 0 && (
+          <p className="rounded-xl border dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-6 text-center text-slate-400 dark:text-slate-500">
+            Nenhuma movimentacao encontrada.
+          </p>
+        )}
       </div>
 
       <Modal aberto={modalAjuste} titulo="Registrar ajuste manual" onClose={() => setModalAjuste(false)}>
